@@ -82,6 +82,33 @@ SETTINGS_MAX_HEADER_LIST_SIZE = 10485760
 
 The ENABLE_PUSH implementation was merged from [this Pull Request](https://go-review.googlesource.com/c/net/+/181497/).
 
+### Request receive window
+
+`Request.HTTP2StreamWindow` optionally raises one HTTP/2 stream's receive window
+after its opening HEADERS. Zero retains the transport's advertised window;
+nonzero values must be between that window and `2^31-1`. Connection settings,
+other streams and HTTP/1 requests are unchanged. The transport sends the extra
+credit before request DATA and uses the same target when replenishing consumed
+response bytes; trailers do not repeat the initial update.
+
+For example, the measured Firefox 159 profile advertises 131,072 bytes in
+SETTINGS and raises each requested stream to 12,582,912 bytes, sending an initial
+WINDOW_UPDATE of 12,451,840. A caller must opt in explicitly; this library does
+not infer the target from User-Agent or claim that matching it prevents refusals.
+
+`Request.UseFirefoxFlowControl` additionally selects the measured receive-credit
+policy: replenish the connection on DATA receipt after 4 MiB, or when its remaining
+window reaches 96 KiB. The target includes the initial 65,535 bytes. Replenish a
+stream only for consumed bytes, at the same thresholds, excluding unread buffers
+and streams that have ended or reset. Padding and late DATA on cancelled streams
+still count against connection credit; closing a response does not refund it twice.
+
+All requests sharing a connection must select the same policy; mixing enabled
+and disabled requests is rejected before opening a stream. Zero keeps the default
+policy. This option does not change the initial settings or grant and has no effect
+on HTTP/1. Actual stream update sizes also depend on reader timing and backpressure;
+matching thresholds does not imply byte-identical update timing.
+
 ### gzip, deflate, and br encoding
 
 `gzip`, `deflate`, and `br` encoding are all supported by the package.

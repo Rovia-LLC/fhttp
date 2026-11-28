@@ -33,6 +33,33 @@ func (s throttledSink) Write(p []byte) (int, error) {
 // subtract it), so the advertised stream window desynced from the real one and
 // the transfer died partway with "stream error: ...; FLOW_CONTROL_ERROR".
 func TestTransportSlowReaderLargeResponse(t *testing.T) {
+	testTransportSlowReaderLargeResponse(t, 6291456, 0, 15663105, false, 1)
+}
+
+func TestTransportRequestStreamWindowLargeResponse(t *testing.T) {
+	testTransportSlowReaderLargeResponse(t, 131072, 12582912, 15663105, false, 1)
+}
+
+func TestTransportRequestStreamWindowSmallConnection(t *testing.T) {
+	// Connection exhaustion must not replenish credit on the much larger
+	// stream window. Repeated over-credit eventually overflows the peer's window.
+	testTransportSlowReaderLargeResponse(t, 131072, 12582912, 65535, false, 1)
+}
+
+func TestFirefoxSlowReaderLargeResponse(t *testing.T) {
+	testTransportSlowReaderLargeResponse(t, 131072, 12<<20, (12<<20)-65535, true, 1)
+}
+
+func TestFirefoxSmallConnectionLargeResponse(t *testing.T) {
+	testTransportSlowReaderLargeResponse(t, 131072, 12<<20, 65535, true, 1)
+}
+
+func TestFirefoxConcurrentSlowResponses(t *testing.T) {
+	testTransportSlowReaderLargeResponse(t, 131072, 12<<20, (12<<20)-65535, true, 3)
+}
+
+func testTransportSlowReaderLargeResponse(t *testing.T, advertised, requestWindow, connectionFlow uint32, firefox bool, streams int) {
+	t.Helper()
 	const (
 		bodySize       = 48 << 20 // 48 MiB, ~3x the 15.6 MiB connection window
 		bytesPerSecond = 12 << 20
@@ -68,10 +95,10 @@ func TestTransportSlowReaderLargeResponse(t *testing.T) {
 	}
 	tr := &Transport{
 		Settings: map[SettingID]uint32{
-			SettingInitialWindowSize: 6291456,
+			SettingInitialWindowSize: advertised,
 		},
 		SettingsOrder:     []SettingID{SettingInitialWindowSize},
-		ConnectionFlow:    15663105,
+		ConnectionFlow:    connectionFlow,
 		PseudoHeaderOrder: []string{":method", ":authority", ":scheme", ":path"},
 	}
 	cc, err := tr.NewClientConn(conn)
@@ -80,21 +107,34 @@ func TestTransportSlowReaderLargeResponse(t *testing.T) {
 	}
 	defer cc.Close()
 
-	req, err := http.NewRequest("GET", "https://example.test/", nil)
-	if err != nil {
+	if err := conn.SetDeadline(time.Now().Add(45 * time.Second)); err != nil {
 		t.Fatal(err)
 	}
-	resp, err := cc.RoundTrip(req)
-	if err != nil {
-		t.Fatal(err)
+	readResponse := func() error {
+		req, err := http.NewRequest("GET", "https://example.test/", nil)
+		if err != nil {
+			return err
+		}
+		req.HTTP2StreamWindow = requestWindow
+		req.UseFirefoxFlowControl = firefox
+		resp, err := cc.RoundTrip(req)
+		if err != nil {
+			return err
+		}
+		defer resp.Body.Close()
+		n, err := io.Copy(throttledSink{bytesPerSecond: bytesPerSecond}, resp.Body)
+		if err != nil || n != bodySize {
+			return fmt.Errorf("slow response read %d of %d bytes: %v", n, bodySize, err)
+		}
+		return nil
 	}
-	defer resp.Body.Close()
-
-	n, err := io.Copy(throttledSink{bytesPerSecond: bytesPerSecond}, resp.Body)
-	if err != nil {
-		t.Fatalf("slow read of %d-byte response failed after %d bytes: %v", bodySize, n, err)
+	results := make(chan error, streams)
+	for range streams {
+		go func() { results <- readResponse() }()
 	}
-	if n != bodySize {
-		t.Fatalf("read %d bytes, want %d", n, bodySize)
+	for range streams {
+		if err := <-results; err != nil {
+			t.Error(err)
+		}
 	}
 }
