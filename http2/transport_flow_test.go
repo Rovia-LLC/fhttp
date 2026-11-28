@@ -33,6 +33,21 @@ func (s throttledSink) Write(p []byte) (int, error) {
 // subtract it), so the advertised stream window desynced from the real one and
 // the transfer died partway with "stream error: ...; FLOW_CONTROL_ERROR".
 func TestTransportSlowReaderLargeResponse(t *testing.T) {
+	testTransportSlowReaderLargeResponse(t, 6291456, 0, 15663105)
+}
+
+func TestTransportRequestStreamWindowLargeResponse(t *testing.T) {
+	testTransportSlowReaderLargeResponse(t, 131072, 12582912, 15663105)
+}
+
+func TestTransportRequestStreamWindowSmallConnection(t *testing.T) {
+	// Connection exhaustion must not replenish credit on the much larger
+	// stream window. Repeated over-credit eventually overflows the peer's window.
+	testTransportSlowReaderLargeResponse(t, 131072, 12582912, 65535)
+}
+
+func testTransportSlowReaderLargeResponse(t *testing.T, advertised, requestWindow, connectionFlow uint32) {
+	t.Helper()
 	const (
 		bodySize       = 48 << 20 // 48 MiB, ~3x the 15.6 MiB connection window
 		bytesPerSecond = 12 << 20
@@ -68,10 +83,10 @@ func TestTransportSlowReaderLargeResponse(t *testing.T) {
 	}
 	tr := &Transport{
 		Settings: map[SettingID]uint32{
-			SettingInitialWindowSize: 6291456,
+			SettingInitialWindowSize: advertised,
 		},
 		SettingsOrder:     []SettingID{SettingInitialWindowSize},
-		ConnectionFlow:    15663105,
+		ConnectionFlow:    connectionFlow,
 		PseudoHeaderOrder: []string{":method", ":authority", ":scheme", ":path"},
 	}
 	cc, err := tr.NewClientConn(conn)
@@ -84,6 +99,7 @@ func TestTransportSlowReaderLargeResponse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	req.HTTP2StreamWindow = requestWindow
 	resp, err := cc.RoundTrip(req)
 	if err != nil {
 		t.Fatal(err)

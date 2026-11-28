@@ -378,8 +378,9 @@ type clientStream struct {
 	flow         flow // guarded by cc.mu
 	gotEndStream bool // got frame with END_STREAM flag set
 	ID           uint32
-	inflow       flow  // guarded by cc.mu
-	num1xx       uint8 // number of 1xx responses seen
+	inflow       flow   // guarded by cc.mu
+	inflowWindow uint32 // optional request-scoped receive target; guarded by cc.mu
+	num1xx       uint8  // number of 1xx responses seen
 
 	on100 func() // optional code to run if get a 100 continue response
 
@@ -1204,6 +1205,12 @@ func (cc *ClientConn) roundTrip(req *http.Request) (res *http.Response, gotErrAf
 	if err := checkConnHeaders(req); err != nil {
 		return nil, false, err
 	}
+	if window := req.HTTP2StreamWindow; window != 0 && (window < cc.streamFlow || window > math.MaxInt32) {
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return nil, false, fmt.Errorf("http2: request stream window %d outside [%d, %d]", window, cc.streamFlow, math.MaxInt32)
+	}
 
 	if cc.idleTimer != nil {
 		cc.idleTimer.Stop()
@@ -1239,6 +1246,12 @@ func (cc *ClientConn) roundTrip(req *http.Request) (res *http.Response, gotErrAf
 
 	cs := cc.newStream()
 	cs.req = req
+	var windowIncrement uint32
+	if req.HTTP2StreamWindow != 0 {
+		cs.inflowWindow = req.HTTP2StreamWindow
+		windowIncrement = cs.inflowWindow - cc.streamFlow
+		cs.inflow.add(int32(windowIncrement))
+	}
 	cs.trace = httptrace.ContextClientTrace(req.Context())
 	cs.requestedGzip = requestedGzip
 	bodyWriter := cc.t.getBodyWriterState(cs, body)
@@ -1255,7 +1268,7 @@ func (cc *ClientConn) roundTrip(req *http.Request) (res *http.Response, gotErrAf
 
 	cc.wmu.Lock()
 	endStream := !hasBody && !hasTrailers
-	werr := cc.writeHeaders(cs.ID, endStream, int(cc.maxFrameSize), hdrs, req.HTTP2Weight)
+	werr := cc.writeHeaders(cs.ID, endStream, int(cc.maxFrameSize), hdrs, req.HTTP2Weight, windowIncrement)
 	cc.wmu.Unlock()
 	traceWroteHeaders(cs.trace)
 	cc.mu.Unlock()
@@ -1425,7 +1438,7 @@ func (cc *ClientConn) awaitOpenSlotForRequest(req *http.Request) error {
 }
 
 // requires cc.wmu be held
-func (cc *ClientConn) writeHeaders(streamID uint32, endStream bool, maxFrameSize int, hdrs []byte, weight uint8) error {
+func (cc *ClientConn) writeHeaders(streamID uint32, endStream bool, maxFrameSize int, hdrs []byte, weight uint8, windowIncrement uint32) error {
 	first := true // first frame written (HEADERS is first, then CONTINUATION)
 	for len(hdrs) > 0 && cc.werr == nil {
 		chunk := hdrs
@@ -1458,6 +1471,13 @@ func (cc *ClientConn) writeHeaders(streamID uint32, endStream bool, maxFrameSize
 			first = false
 		} else {
 			cc.fr.WriteContinuation(streamID, endHeaders, chunk)
+		}
+	}
+	// Keep the stream credit next to its opening headers, before any request
+	// DATA or another stream. The matching local credit was installed under mu.
+	if windowIncrement != 0 && cc.werr == nil {
+		if err := cc.fr.WriteWindowUpdate(streamID, windowIncrement); err != nil {
+			return err
 		}
 	}
 	// TODO(bradfitz): this Flush could potentially block (as
@@ -1659,7 +1679,7 @@ func (cs *clientStream) writeRequestBody(body io.Reader, bodyCloser io.Closer) (
 	// Two ways to send END_STREAM: either with trailers, or
 	// with an empty DATA frame.
 	if len(trls) > 0 {
-		err = cc.writeHeaders(cs.ID, true, maxFrameSize, trls, 0)
+		err = cc.writeHeaders(cs.ID, true, maxFrameSize, trls, 0, 0)
 	} else {
 		err = cc.fr.WriteData(cs.ID, true, nil)
 	}
@@ -2474,8 +2494,17 @@ func (b transportResponseBody) Read(p []byte) (n int, err error) {
 		// consumed by the client) when computing flow control for this
 		// stream.
 
-		// Use dynamic streamFlow logic
-		unsent := int(cc.streamFlow) - int(cs.inflow.available()) - cs.bufPipe.Len()
+		streamFlow := cc.streamFlow
+		isSmallWindow := cc.initialWindowSize < 1048576 // preserve default policy
+		remaining := cs.inflow.available()
+		if cs.inflowWindow != 0 {
+			streamFlow = cs.inflowWindow
+			isSmallWindow = streamFlow < 1048576
+			// Connection credit is shared. Another stream consuming it must
+			// not make this stream replenish bytes it has never received.
+			remaining = cs.inflow.n
+		}
+		unsent := int(streamFlow) - int(remaining) - cs.bufPipe.Len()
 
 		// ------------------------------------------------------------------
 		// FIX: Adaptive Logic
@@ -2484,7 +2513,6 @@ func (b transportResponseBody) Read(p []byte) (n int, err error) {
 
 		// Check if the configured initial window is small (e.g. Firefox's 128KB or 65KB).
 		// If so, we need to be aggressive with updates.
-		isSmallWindow := cc.initialWindowSize < 1048576 // < 1MB
 
 		if isSmallWindow {
 			if unsent > aggressiveThreshold {
@@ -2495,7 +2523,7 @@ func (b transportResponseBody) Read(p []byte) (n int, err error) {
 			// Fallback to standard behavior for large windows (Chrome/Default).
 			// FIX: Replaced transportDefaultStreamFlow constant with cc.streamFlow.
 			// This ensures correct behavior if a user sets a custom Large window (e.g. 6MB).
-			if unsent > transportDefaultStreamMinRefresh && unsent > int(cc.streamFlow)/2 {
+			if unsent > transportDefaultStreamMinRefresh && unsent > int(streamFlow)/2 {
 				streamAdd = int32(unsent)
 				cs.inflow.add(streamAdd)
 			}

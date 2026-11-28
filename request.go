@@ -178,6 +178,12 @@ type Request struct {
 	// the Priority header, connection settings or trailer frames.
 	HTTP2Weight uint8
 
+	// HTTP2StreamWindow optionally raises this request's receive window after
+	// its initial HEADERS, without changing SETTINGS or other streams. Zero
+	// retains the transport's advertised window. A nonzero value must be at
+	// least that window and at most 2^31-1. It has no effect on HTTP/1.
+	HTTP2StreamWindow uint32
+
 	// Body is the request's body.
 	//
 	// For client requests, a nil body means the request has no
