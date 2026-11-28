@@ -199,12 +199,21 @@ func TestTransportRequestStreamWindowBeforeBodyWithoutTrailerUpdate(t *testing.T
 }
 
 func TestTransportRequestStreamWindowCloseThenReuse(t *testing.T) {
+	testRequestStreamWindowCloseThenReuse(t, false)
+}
+
+func TestFirefoxCloseThenReuse(t *testing.T) {
+	testRequestStreamWindowCloseThenReuse(t, true)
+}
+
+func testRequestStreamWindowCloseThenReuse(t *testing.T, firefox bool) {
 	ct := newClientTester(t)
 	ct.tr.Settings = map[SettingID]uint32{SettingInitialWindowSize: 131072}
 	ct.tr.SettingsOrder = []SettingID{SettingInitialWindowSize}
 	ct.client = func() error {
 		req, _ := http.NewRequest("GET", "https://dummy.tld/", nil)
 		req.HTTP2StreamWindow = 12582912
+		req.UseFirefoxFlowControl = firefox
 		resp, err := ct.tr.RoundTrip(req)
 		if err != nil {
 			return err
@@ -216,6 +225,7 @@ func TestTransportRequestStreamWindowCloseThenReuse(t *testing.T) {
 			return err
 		}
 		req, _ = http.NewRequest("GET", "https://dummy.tld/next", nil)
+		req.UseFirefoxFlowControl = firefox
 		resp, err = ct.tr.RoundTrip(req)
 		if err == nil {
 			resp.Body.Close()
@@ -241,8 +251,12 @@ func TestTransportRequestStreamWindowCloseThenReuse(t *testing.T) {
 				return err
 			}
 			switch frame := frame.(type) {
-			case *SettingsFrame, *WindowUpdateFrame:
+			case *SettingsFrame:
 				continue
+			case *WindowUpdateFrame:
+				if firefox && frame.StreamID == 0 {
+					return fmt.Errorf("close refunded receipt-based connection credit twice: %v", frame)
+				}
 			case *RSTStreamFrame:
 				if frame.StreamID != headers.StreamID || frame.ErrCode != ErrCodeCancel {
 					return fmt.Errorf("unexpected closed-body reset: %v", frame)

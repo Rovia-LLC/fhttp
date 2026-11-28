@@ -96,6 +96,19 @@ SETTINGS and raises each requested stream to 12,582,912 bytes, sending an initia
 WINDOW_UPDATE of 12,451,840. A caller must opt in explicitly; this library does
 not infer the target from User-Agent or claim that matching it prevents refusals.
 
+`Request.UseFirefoxFlowControl` additionally selects the measured receive-credit
+policy: replenish the connection on DATA receipt after 4 MiB, or when its remaining
+window reaches 96 KiB. The target includes the initial 65,535 bytes. Replenish a
+stream only for consumed bytes, at the same thresholds, excluding unread buffers
+and streams that have ended or reset. Padding and late DATA on cancelled streams
+still count against connection credit; closing a response does not refund it twice.
+
+All requests sharing a connection must select the same policy; mixing enabled
+and disabled requests is rejected before opening a stream. Zero keeps the default
+policy. This option does not change the initial settings or grant and has no effect
+on HTTP/1. Actual stream update sizes also depend on reader timing and backpressure;
+matching thresholds does not imply byte-identical update timing.
+
 ### gzip, deflate, and br encoding
 
 `gzip`, `deflate`, and `br` encoding are all supported by the package.

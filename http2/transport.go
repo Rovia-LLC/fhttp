@@ -338,6 +338,8 @@ type ClientConn struct {
 	maxFrameSize uint32
 
 	mu                    sync.Mutex // guards following
+	flowPolicySet         bool
+	firefoxFlow           bool
 	nextStreamID          uint32
 	peerMaxHeaderListSize uint64
 	pendingRequests       int                       // requests blocked and waiting to be sent because len(streams) == maxConcurrentStreams
@@ -376,7 +378,7 @@ type clientStream struct {
 	firstByte bool // got the first response byte
 
 	flow         flow // guarded by cc.mu
-	gotEndStream bool // got frame with END_STREAM flag set
+	gotEndStream bool // got frame with END_STREAM flag set; guarded by cc.mu
 	ID           uint32
 	inflow       flow   // guarded by cc.mu
 	inflowWindow uint32 // optional request-scoped receive target; guarded by cc.mu
@@ -1228,6 +1230,14 @@ func (cc *ClientConn) roundTrip(req *http.Request) (res *http.Response, gotErrAf
 
 		return nil, false, err
 	}
+	if (cc.flowPolicySet && cc.firefoxFlow != req.UseFirefoxFlowControl) ||
+		(req.UseFirefoxFlowControl && cc.connFlow > math.MaxInt32-initialWindowSize) {
+		cc.mu.Unlock()
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return nil, false, errors.New("http2: incompatible receive flow-control policy")
+	}
 
 	body := req.Body
 	contentLen := actualContentLength(req)
@@ -1245,6 +1255,8 @@ func (cc *ClientConn) roundTrip(req *http.Request) (res *http.Response, gotErrAf
 	}
 
 	cs := cc.newStream()
+	cc.flowPolicySet = true
+	cc.firefoxFlow = req.UseFirefoxFlowControl
 	cs.req = req
 	var windowIncrement uint32
 	if req.HTTP2StreamWindow != 0 {
@@ -2239,7 +2251,9 @@ func (rl *clientConnReadLoop) processHeaders(f *MetaHeadersFrame) error {
 		return nil
 	}
 	if f.StreamEnded() {
+		cc.mu.Lock()
 		cs.gotEndStream = true
+		cc.mu.Unlock()
 		// Issue 20521: If the stream has ended, streamByID() causes
 		// clientStream.done to be closed, which causes the request's bodyWriter
 		// to be closed with an errStreamClosed, which may be received by
@@ -2481,6 +2495,12 @@ func (b transportResponseBody) Read(p []byte) (n int, err error) {
 	defer cc.mu.Unlock()
 
 	var connAdd, streamAdd int32
+	if cc.firefoxFlow {
+		if creditErr := cc.writeFirefoxCreditLocked(cs, false); err == nil {
+			err = creditErr
+		}
+		return
+	}
 
 	// Check the conn-level first, before the stream-level.
 	// Use dynamic connFlow logic
@@ -2562,7 +2582,7 @@ func (b transportResponseBody) Close() error {
 			cs.didReset = true
 		}
 		// Return connection-level flow control.
-		if unread > 0 {
+		if unread > 0 && !cc.firefoxFlow {
 			cc.inflow.add(int32(unread))
 			cc.fr.WriteWindowUpdate(0, uint32(unread))
 		}
@@ -2579,6 +2599,12 @@ func (b transportResponseBody) Close() error {
 
 func (rl *clientConnReadLoop) processData(f *DataFrame) error {
 	cc := rl.cc
+	cc.mu.Lock()
+	firefoxFlow := cc.firefoxFlow
+	cc.mu.Unlock()
+	if firefoxFlow {
+		return rl.processFirefoxData(f)
+	}
 	cs := cc.streamByID(f.StreamID, f.StreamEnded())
 	data := f.Data()
 	if cs == nil {
@@ -2613,7 +2639,9 @@ func (rl *clientConnReadLoop) processData(f *DataFrame) error {
 		return nil
 	}
 	if f.StreamEnded() {
+		cc.mu.Lock()
 		cs.gotEndStream = true
+		cc.mu.Unlock()
 	}
 	if !cs.firstByte {
 		cc.logf("protocol error: received DATA before a HEADERS frame")
@@ -3012,10 +3040,17 @@ func (cc *ClientConn) writeStreamReset(streamID uint32, code ErrCode, err error)
 	// HTTP community comes up with some. But currently for
 	// RST_STREAM there's no equivalent to GOAWAY frame's debug
 	// data, and the error codes are all pretty vague ("cancel").
+	cc.mu.Lock()
+	if cc.firefoxFlow {
+		if cs := cc.streams[streamID]; cs != nil {
+			cs.didReset = true
+		}
+	}
 	cc.wmu.Lock()
 	cc.fr.WriteRSTStream(streamID, code)
 	cc.bw.Flush()
 	cc.wmu.Unlock()
+	cc.mu.Unlock()
 }
 
 var (
