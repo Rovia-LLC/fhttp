@@ -29,6 +29,7 @@ type Encoder struct {
 	w               io.Writer
 	buf             []byte
 	firefox         bool
+	chromium        bool
 }
 
 // NewEncoder returns a new Encoder which performs HPACK encoding. An
@@ -64,6 +65,9 @@ func (e *Encoder) WriteField(f HeaderField) error {
 		e.writeFirefoxField(f)
 	} else {
 		idx, nameValueMatch := e.searchTable(f)
+		if e.chromium && f.Name == ":path" && !nameValueMatch {
+			idx = 4
+		}
 		if nameValueMatch {
 			e.buf = appendIndexed(e.buf, idx)
 		} else {
@@ -138,7 +142,7 @@ func (e *Encoder) SetMaxDynamicTableSizeLimit(v uint32) {
 
 // shouldIndex reports whether f should be indexed.
 func (e *Encoder) shouldIndex(f HeaderField) bool {
-	return !f.Sensitive && f.Size() <= e.dynTab.maxSize
+	return !f.Sensitive && f.Size() <= e.dynTab.maxSize && !(e.chromium && f.Name == ":path")
 }
 
 // appendIndexed appends index i, as encoded in "Indexed Header Field"
@@ -243,3 +247,6 @@ func encodeTypeByte(indexing, sensitive bool) byte {
 	}
 	return 0
 }
+
+// SetChromiumEncoding selects Chromium's measured path-indexing policy.
+func (e *Encoder) SetChromiumEncoding(enabled bool) { e.chromium = enabled }

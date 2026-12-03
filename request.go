@@ -172,6 +172,9 @@ type Request struct {
 	// HPACK encoder. The policy also applies to this request's trailers.
 	UseFirefoxHPACK bool
 
+	// UseChromiumHPACK leaves non-static :path values unindexed, as Chromium 152 does.
+	UseChromiumHPACK bool
+
 	// HTTP2Weight optionally overrides only the initial HEADERS frame's stream
 	// weight. Nonzero values are encoded HTTP/2 weights (1..255 means 2..256); zero
 	// retains the transport profile's priority. It does not change client pacing,

@@ -1,0 +1,723 @@
+{
+  "provenance": {
+    "image": "ghcr.io/flaresolverr/flaresolverr@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767",
+    "flaresolverr": "3.5.2",
+    "chromium": "152.0.7977.82",
+    "network": "isolated loopback",
+    "language": "fr-FR",
+    "timezone": "Europe/Paris"
+  },
+  "requests": [
+    {
+      "fields": [
+        {
+          "Name": ":method",
+          "Value": "GET",
+          "Sensitive": false
+        },
+        {
+          "Name": ":authority",
+          "Value": "localhost:60099",
+          "Sensitive": false
+        },
+        {
+          "Name": ":scheme",
+          "Value": "https",
+          "Sensitive": false
+        },
+        {
+          "Name": ":path",
+          "Value": "/product-0",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua",
+          "Value": "\"Not?A_Brand\";v=\"24\", \"Chromium\";v=\"152\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-mobile",
+          "Value": "?0",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-platform",
+          "Value": "\"Linux\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "upgrade-insecure-requests",
+          "Value": "1",
+          "Sensitive": false
+        },
+        {
+          "Name": "user-agent",
+          "Value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept",
+          "Value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-site",
+          "Value": "none",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-mode",
+          "Value": "navigate",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-user",
+          "Value": "?1",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-dest",
+          "Value": "document",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-encoding",
+          "Value": "gzip, deflate, br, zstd",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-language",
+          "Value": "fr-FR,fr;q=0.9",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "short=a",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary2=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "session-id=111-1111111-1111111",
+          "Sensitive": false
+        },
+        {
+          "Name": "priority",
+          "Value": "u=0, i",
+          "Sensitive": false
+        }
+      ],
+      "priority_weight": 255,
+      "hpack_hex": "82418ba0e41d139d09b8e000fbff87048762bb0f25a44ac040874148b1275ad1ffa3fe749d3fe4315db07549fcfdf783f9135fcfd29fcde9ec3d26b69fe7efbc1fc85b17f3408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07224c696e7578224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317aced07f66a281b0dae053fafc087ed4ce6aadf2a7979c89c6bfb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b625c0b817029b8728ec330db2eaecb9f53e5497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b03ee697e8d48e62b1e0b1d7f46a4731581d754df5f2c7cfdf6800bbdf43aeba0c41a4c7a9841a6a8b22c5f249c754c5fbef046cfdf6800bbbf408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518c96c5b0edfa96cfbed00177ff608544e7b1300f608e8cf6d520ecf50044cb4db8ebcf83608f8cf6d520ecf42802265a6dc75e7c1f60944150831ea58d24010856084210842b042108421f4086aec31ec327d785b6007d286f"
+    },
+    {
+      "fields": [
+        {
+          "Name": ":method",
+          "Value": "GET",
+          "Sensitive": false
+        },
+        {
+          "Name": ":authority",
+          "Value": "localhost:60099",
+          "Sensitive": false
+        },
+        {
+          "Name": ":scheme",
+          "Value": "https",
+          "Sensitive": false
+        },
+        {
+          "Name": ":path",
+          "Value": "/seller-list-0",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-platform",
+          "Value": "\"Linux\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua",
+          "Value": "\"Not?A_Brand\";v=\"24\", \"Chromium\";v=\"152\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-amzn-flow-closure-id",
+          "Value": "diagnostic",
+          "Sensitive": false
+        },
+        {
+          "Name": "anti-csrftoken-a2z",
+          "Value": "synthetic-csrf",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-mobile",
+          "Value": "?0",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-requested-with",
+          "Value": "XMLHttpRequest",
+          "Sensitive": false
+        },
+        {
+          "Name": "user-agent",
+          "Value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept",
+          "Value": "text/html,*/*",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-site",
+          "Value": "same-origin",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-mode",
+          "Value": "cors",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-dest",
+          "Value": "empty",
+          "Sensitive": false
+        },
+        {
+          "Name": "referer",
+          "Value": "https://localhost:60099/product-0",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-encoding",
+          "Value": "gzip, deflate, br, zstd",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-language",
+          "Value": "fr-FR,fr;q=0.9",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "short=a",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary2=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "session-id=111-1111111-1111111",
+          "Sensitive": false
+        },
+        {
+          "Name": "priority",
+          "Value": "u=1, i",
+          "Sensitive": false
+        }
+      ],
+      "priority_weight": 219,
+      "hpack_hex": "82cf87048a6105a282d8b506425607ccce4090f2b0e9f752d2d07f0b1283a2db0ab1a48790c39aa3a12627408d1d4932c44592a4fd4b52c317bf8a47aa933952622c44592fcf408cf2b585ed695092c8b783267f8bfcd19f1a535ed2f6b4a84fcd538b497ca589d34d1f5f2c7cff7f0d8840e92ac7b0d31aaf7f0d8321ec477f0c842d35a7d773989d29ad1718628390744e7426e38003efb15d8792d225607fcccbcac9c8c77f0785b600fd286f"
+    },
+    {
+      "fields": [
+        {
+          "Name": ":method",
+          "Value": "GET",
+          "Sensitive": false
+        },
+        {
+          "Name": ":authority",
+          "Value": "localhost:60099",
+          "Sensitive": false
+        },
+        {
+          "Name": ":scheme",
+          "Value": "https",
+          "Sensitive": false
+        },
+        {
+          "Name": ":path",
+          "Value": "/fetch-0",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-platform",
+          "Value": "\"Linux\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua",
+          "Value": "\"Not?A_Brand\";v=\"24\", \"Chromium\";v=\"152\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-amzn-flow-closure-id",
+          "Value": "diagnostic",
+          "Sensitive": false
+        },
+        {
+          "Name": "anti-csrftoken-a2z",
+          "Value": "synthetic-csrf",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-mobile",
+          "Value": "?0",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-requested-with",
+          "Value": "XMLHttpRequest",
+          "Sensitive": false
+        },
+        {
+          "Name": "user-agent",
+          "Value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept",
+          "Value": "text/html,*/*",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-site",
+          "Value": "same-origin",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-mode",
+          "Value": "cors",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-dest",
+          "Value": "empty",
+          "Sensitive": false
+        },
+        {
+          "Name": "referer",
+          "Value": "https://localhost:60099/product-0",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-encoding",
+          "Value": "gzip, deflate, br, zstd",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-language",
+          "Value": "fr-FR,fr;q=0.9",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "short=a",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary2=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "session-id=111-1111111-1111111",
+          "Sensitive": false
+        },
+        {
+          "Name": "priority",
+          "Value": "u=1, i",
+          "Sensitive": false
+        }
+      ],
+      "priority_weight": 219,
+      "hpack_hex": "82d88704866252a493ac0fd5d7c6c5d6c4d3c3c2c1c0bfcdcccbcac9c8be"
+    },
+    {
+      "fields": [
+        {
+          "Name": ":method",
+          "Value": "GET",
+          "Sensitive": false
+        },
+        {
+          "Name": ":authority",
+          "Value": "localhost:60099",
+          "Sensitive": false
+        },
+        {
+          "Name": ":scheme",
+          "Value": "https",
+          "Sensitive": false
+        },
+        {
+          "Name": ":path",
+          "Value": "/product-1",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua",
+          "Value": "\"Not?A_Brand\";v=\"24\", \"Chromium\";v=\"152\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-mobile",
+          "Value": "?0",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-platform",
+          "Value": "\"Linux\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "upgrade-insecure-requests",
+          "Value": "1",
+          "Sensitive": false
+        },
+        {
+          "Name": "user-agent",
+          "Value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept",
+          "Value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-site",
+          "Value": "same-origin",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-mode",
+          "Value": "navigate",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-user",
+          "Value": "?1",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-dest",
+          "Value": "document",
+          "Sensitive": false
+        },
+        {
+          "Name": "referer",
+          "Value": "https://localhost:60099/product-0",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-encoding",
+          "Value": "gzip, deflate, br, zstd",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-language",
+          "Value": "fr-FR,fr;q=0.9",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "short=a",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary2=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "session-id=111-1111111-1111111",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary=abcdefghij",
+          "Sensitive": false
+        },
+        {
+          "Name": "priority",
+          "Value": "u=0, i",
+          "Sensitive": false
+        }
+      ],
+      "priority_weight": 255,
+      "hpack_hex": "82d887048762bb0f25a44ac1d7d6d5d4d3d2c2d0cfcebfcdcccbc9c8608e8cf6d520ecf500e324859669cdd3c8"
+    },
+    {
+      "fields": [
+        {
+          "Name": ":method",
+          "Value": "GET",
+          "Sensitive": false
+        },
+        {
+          "Name": ":authority",
+          "Value": "localhost:60099",
+          "Sensitive": false
+        },
+        {
+          "Name": ":scheme",
+          "Value": "https",
+          "Sensitive": false
+        },
+        {
+          "Name": ":path",
+          "Value": "/seller-list-1",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-platform",
+          "Value": "\"Linux\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua",
+          "Value": "\"Not?A_Brand\";v=\"24\", \"Chromium\";v=\"152\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-amzn-flow-closure-id",
+          "Value": "diagnostic",
+          "Sensitive": false
+        },
+        {
+          "Name": "anti-csrftoken-a2z",
+          "Value": "synthetic-csrf",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-mobile",
+          "Value": "?0",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-requested-with",
+          "Value": "XMLHttpRequest",
+          "Sensitive": false
+        },
+        {
+          "Name": "user-agent",
+          "Value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept",
+          "Value": "text/html,*/*",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-site",
+          "Value": "same-origin",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-mode",
+          "Value": "cors",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-dest",
+          "Value": "empty",
+          "Sensitive": false
+        },
+        {
+          "Name": "referer",
+          "Value": "https://localhost:60099/product-1",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-encoding",
+          "Value": "gzip, deflate, br, zstd",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-language",
+          "Value": "fr-FR,fr;q=0.9",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "short=a",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary2=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "session-id=111-1111111-1111111",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary=abcdefghij",
+          "Sensitive": false
+        },
+        {
+          "Name": "priority",
+          "Value": "u=1, i",
+          "Sensitive": false
+        }
+      ],
+      "priority_weight": 219,
+      "hpack_hex": "82d987048a6105a282d8b50642560fd6d8c7c6d7c5d4c4c3c2c173989d29ad1718628390744e7426e38003efb15d8792d22560ffcfcecdcbcabfc0"
+    },
+    {
+      "fields": [
+        {
+          "Name": ":method",
+          "Value": "GET",
+          "Sensitive": false
+        },
+        {
+          "Name": ":authority",
+          "Value": "localhost:60099",
+          "Sensitive": false
+        },
+        {
+          "Name": ":scheme",
+          "Value": "https",
+          "Sensitive": false
+        },
+        {
+          "Name": ":path",
+          "Value": "/fetch-1",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-platform",
+          "Value": "\"Linux\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua",
+          "Value": "\"Not?A_Brand\";v=\"24\", \"Chromium\";v=\"152\"",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-amzn-flow-closure-id",
+          "Value": "diagnostic",
+          "Sensitive": false
+        },
+        {
+          "Name": "anti-csrftoken-a2z",
+          "Value": "synthetic-csrf",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-ch-ua-mobile",
+          "Value": "?0",
+          "Sensitive": false
+        },
+        {
+          "Name": "x-requested-with",
+          "Value": "XMLHttpRequest",
+          "Sensitive": false
+        },
+        {
+          "Name": "user-agent",
+          "Value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept",
+          "Value": "text/html,*/*",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-site",
+          "Value": "same-origin",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-mode",
+          "Value": "cors",
+          "Sensitive": false
+        },
+        {
+          "Name": "sec-fetch-dest",
+          "Value": "empty",
+          "Sensitive": false
+        },
+        {
+          "Name": "referer",
+          "Value": "https://localhost:60099/product-1",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-encoding",
+          "Value": "gzip, deflate, br, zstd",
+          "Sensitive": false
+        },
+        {
+          "Name": "accept-language",
+          "Value": "fr-FR,fr;q=0.9",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "short=a",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary2=1234567890",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "session-id=111-1111111-1111111",
+          "Sensitive": false
+        },
+        {
+          "Name": "cookie",
+          "Value": "boundary=abcdefghij",
+          "Sensitive": false
+        },
+        {
+          "Name": "priority",
+          "Value": "u=1, i",
+          "Sensitive": false
+        }
+      ],
+      "priority_weight": 219,
+      "hpack_hex": "82da8704866252a493ac1fd7d9c8c7d8c6d5c5c4c3c2becfcecdcbcabfc0"
+    }
+  ]
+}
